@@ -1,0 +1,53 @@
+# ============================================================
+# Central configuration for the market-intelligence pipeline
+# Nothing in the codebase should hardcode these values inline
+# ============================================================
+
+scraping:
+  hashtags:
+    - "#nifty50"
+    - "#sensex"
+    - "#intraday"
+    - "#banknifty"
+  # X's search UI accepts an OR-joined query; we also scrape hashtags
+  # individually so we can attribute + rate-limit per tag.
+  search_mode: "live"          # 'live' = recency-sorted, 'top' = engagement-sorted
+  target_tweet_count: 2000     # overall minimum across all hashtags
+  per_tag_minimum: 400         # soft floor per hashtag so no tag is starved
+  lookback_hours: 24
+  max_scroll_attempts: 800     # hard ceiling to avoid infinite loops on a dead page
+  scroll_pause_range: [1.5, 4.0]     # seconds, randomized (human-like)
+  idle_scroll_retry_limit: 6         # consecutive no-new-tweet scrolls before giving up on a tag
+  headless: true
+  browser: "chrome"
+
+rate_limit:
+  # token-bucket: refill_rate tokens/sec, bucket_size max burst
+  refill_rate: 0.5
+  bucket_size: 5
+  backoff_base_seconds: 30
+  backoff_max_seconds: 900
+  backoff_multiplier: 2.0
+  max_consecutive_failures: 5   # trips circuit breaker -> pause session
+
+storage:
+  raw_dir: "data/raw"
+  processed_dir: "data/processed"
+  sample_dir: "data/sample"
+  partition_cols: ["scrape_date", "hashtag"]
+  parquet_compression: "snappy"
+
+analysis:
+  tfidf_max_features: 3000
+  tfidf_ngram_range: [1, 2]
+  signal_window_minutes: 30
+  confidence_level: 0.90
+  bootstrap_resamples: 500
+  plot_sample_size: 5000        # max points ever held in memory for a single plot
+  plot_dpi: 110
+
+logging:
+  level: "INFO"
+  log_dir: "logs"
+  max_bytes: 5242880    # 5MB rotating log
+  backup_count: 5

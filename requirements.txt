@@ -1,0 +1,23 @@
+# Scraping
+selenium==4.21.0
+webdriver-manager==4.0.2
+
+# Data handling
+pandas==2.2.2
+pyarrow==16.1.0
+numpy==1.26.4
+
+# Analysis / ML
+scikit-learn==1.5.0
+scipy==1.13.1
+
+# Visualization
+matplotlib==3.9.0
+
+# Config / misc
+pyyaml==6.0.1
+python-dotenv==1.0.1
+tqdm==4.66.4da
+
+# Testing
+pytest==8.2.2
